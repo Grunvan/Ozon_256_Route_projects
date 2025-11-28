@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package seller_service;
+
+import "google/type/date.proto";
+import "google/type/money.proto";
+
+service SellerService {
+    rpc CreateSeller (SellerCreate) returns (SellerID);
+    rpc GetSeller (SellerID) returns (SellerResponse);
+    rpc BlockSeller (BlockSellerRequest) returns (MessageResponse);
+    rpc DeleteSeller (SellerID) returns (MessageResponse);
+    rpc GetAllSellers (EmptyRequest) returns (stream SellerResponse);
+    rpc GetSellersByPhone (GetSellersByPhoneRequest) returns (GetSellersByPhoneReponse);
+    // Ручка больше для практики - должна возвращать ненулевую сумму, если передана дата >= текущей
+    rpc SellerMoneyOnDate (SellerMoneyOnDateRequest) returns (SellerMoneyOnDateResponse);
+}
+
+message EmptyRequest {}
+
+message SellerCreate {
+    string company_name = 1;
+    string phone = 2;
+    string email = 3;
+    string account_number = 4;
+    uint64 inn = 5;
+    uint64 bik = 6;
+}
+
+message SellerID {
+    uint64 seller_id = 1;
+}
+
+message SellerResponse {
+    uint64 id = 1;
+    string company_name = 2;
+    string phone = 3;
+    string email = 4;
+    string account_number = 5;
+    bool is_blocked = 6;
+    uint64 inn = 7;
+    uint64 bik = 8;
+}
+
+message BlockSellerRequest {
+    uint64 seller_id = 1;
+    bool is_blocked = 2;
+}
+
+message MessageResponse {
+    string message = 1;
+}
+
+message GetSellersByPhoneRequest {
+    string phone = 1;
+}
+
+message GetSellersByPhoneReponse {
+    repeated SellerResponse sellers = 1;
+    uint64 total_count = 2;
+}
+
+message SellerMoneyOnDateRequest {
+    uint64 seller_id = 1;
+    google.type.Date on_date = 2;
+}
+
+message OrdersCount {
+    uint64 created = 1;
+    uint64 sended = 2;
+    uint64 delivered = 3;
+}
+
+message SellerMoneyOnDateResponse {
+    OrdersCount orders_count = 1;
+    google.type.Money delivered_amount = 2;
+}

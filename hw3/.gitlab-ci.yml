@@ -1,0 +1,4 @@
+include:
+  - project: qa-python/classroom-21/students/ci
+    file: tests2.yml
+

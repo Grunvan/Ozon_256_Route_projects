@@ -1,0 +1,24 @@
+[project]
+name = "hw3"
+version = "0.1.0"
+description = "Домашнее задание - Автотесты + allure-отчёты"
+authors = [
+    {name = "Your Name",email = "you@example.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "requests (==2.32.4)",
+    "pytest-xdist (==3.8.0)",
+    "pytest (==8.4.1)",
+    "allure-pytest (==2.15.0)",
+    "faker (==37.5.3)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+addopts = "-v --alluredir=allure-results"

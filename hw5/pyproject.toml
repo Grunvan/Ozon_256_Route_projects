@@ -1,0 +1,27 @@
+[project]
+name = "hw5"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "ashestakov",email = "ashestakov@ozon.ru"}
+]
+readme = "README.md"
+requires-python = ">=3.13, <4.0"
+dependencies = [
+    "pytest (>=8.4.1,<9.0.0)",
+    "pytest-xdist (>=3.8.0,<4.0.0)",
+    "allure-pytest (>=2.15.0,<3.0.0)",
+    "faker (>=37.5.3,<38.0.0)",
+    "grpcio (>=1.74.0,<2.0.0)",
+    "grpcio-tools (>=1.74.0,<2.0.0)",
+    "googleapis-common-protos (>=1.70.0,<2.0.0)",
+    "mypy-protobuf (>=3.6.0,<4.0.0)",
+    "stockholm (>=0.5.7,<0.6.0)"
+]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+addopts = "--alluredir=allure-results"

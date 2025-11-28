@@ -1,0 +1,70 @@
+stages:
+  - lint
+  - build
+  - test
+  - deploy
+
+lint:
+  stage: lint
+  image: $CI_REGISTRY/qa-python/classroom-21/students/ci/base_image:latest
+  script:
+    - flake8 . --max-line-length=120 --exclude=*pb2.py,*pb2_grpc.py,*.pyi
+
+build:
+  stage: build
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+
+run tests:
+  variables:
+    SERVICE_HOST: seller-service:82
+    FF_NETWORK_PER_BUILD: 1
+  services:
+    - name: $CI_REGISTRY/qa-python/classroom-21/students/week7/seller-service:master
+      alias: seller-service
+  stage: test
+  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  script:
+    - pytest tests/ --alluredir=allure-results --api_url=seller-service:82
+  artifacts:
+    paths:
+      - allure-results/
+    when: always
+    expire_in: 1 week
+
+pages:
+  stage: deploy
+  image: gitlab-registry.ozon.dev/qa-python/classroom-21/students/ci/allure:latest
+  dependencies:
+    - run tests
+  script:
+    - allure generate allure-results -o public
+  artifacts:
+    paths:
+      - public
+  when: always
+
+send_telegram_notification:
+  stage: deploy
+  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  dependencies:
+    - run tests
+  script:
+    - |
+      if find allure-results -name "*.json" | xargs grep -l '"status":.*"failed"' > /dev/null; then
+        ALL_TESTS_PASSED="0"
+      else
+        ALL_TESTS_PASSED="1"
+      fi
+      qa_reporter \
+        --report-name "functional-tests" \
+        --tests-branch "$CI_COMMIT_REF_NAME" \
+        --service-branch "master" \
+        --allure-report-link "$CI_PAGES_URL" \
+        --all-tests-passed "$ALL_TESTS_PASSED" \
+        --pipeline-link "$CI_PIPELINE_URL" \
+        --additional-info "Seller service automated testing results"
+  when: always

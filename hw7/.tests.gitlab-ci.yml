@@ -1,0 +1,42 @@
+stages:
+  - lint
+  - build
+  - test
+
+lint:
+  stage: lint
+  image: $CI_REGISTRY/qa-python/classroom-21/students/ci/base_image:latest
+  script:
+    - flake8 . --max-line-length=120 --exclude=*pb2.py,*pb2_grpc.py,*.pyi
+
+build image:
+  stage: build
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+
+run tests:
+  variables:
+    SERVICE_HOST: seller-service:82
+    FF_NETWORK_PER_BUILD: 1
+  when: on_success
+  rules:
+    - if: $SERVICE_PIPELINE != "true"
+      when: on_success
+      variables:
+        SERVICE_VERSION: master
+    - when: on_success
+  services:
+    - name: $CI_REGISTRY/qa-python/classroom-21/students/week7/seller-service:$SERVICE_VERSION
+      alias: seller-service
+  stage: test
+  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  script:
+    - pytest . --alluredir=allure-results --api_url=seller-service:82
+  artifacts:
+    paths:
+      - allure-results/
+    when: always
+    expire_in: 1 week
